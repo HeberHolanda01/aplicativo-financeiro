@@ -1,0 +1,59 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+@import '@fontsource/cormorant-garamond/600.css';
+@import '@fontsource/cormorant-garamond/700.css';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Identidade HH Investimentos: azul-marinho, dourado e branco */
+@theme {
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-brand: 'Cormorant Garamond', ui-serif, Georgia, serif;
+
+  --color-navy-50: #f2f5fa;
+  --color-navy-100: #e1e8f3;
+  --color-navy-200: #c3d0e5;
+  --color-navy-300: #94abcf;
+  --color-navy-400: #5f7fb0;
+  --color-navy-500: #3d5f94;
+  --color-navy-600: #2a4777;
+  --color-navy-700: #1d3560;
+  --color-navy-800: #12264a;
+  --color-navy-900: #0b1a36;
+  --color-navy-950: #060f22;
+
+  --color-gold-50: #fbf7ec;
+  --color-gold-100: #f5ecd0;
+  --color-gold-200: #ead69f;
+  --color-gold-300: #ddbd6b;
+  --color-gold-400: #cfa748;
+  --color-gold-500: #b98e33;
+  --color-gold-600: #9a7228;
+  --color-gold-700: #7a5822;
+
+  /* Cores de significado: receitas, despesas, economia */
+  --color-income: #0a8f3c;
+  --color-income-dark: #2fbf6a;
+  --color-expense: #d8393b;
+  --color-expense-dark: #f06a6b;
+  --color-saving: #257de0;
+  --color-saving-dark: #4f9cf0;
+}
+
+html { -webkit-tap-highlight-color: transparent; }
+body {
+  @apply bg-navy-50 text-navy-950 antialiased dark:bg-navy-950 dark:text-navy-50;
+  font-feature-settings: 'tnum' 1, 'cv11' 1;
+}
+
+@utility card {
+  @apply rounded-2xl border border-navy-100 bg-white shadow-[0_1px_2px_rgba(11,26,54,0.04)] dark:border-navy-800 dark:bg-navy-900;
+}
+
+@utility field {
+  @apply w-full rounded-xl border border-navy-200 bg-white px-3 py-2.5 text-sm text-navy-950 outline-none transition placeholder:text-navy-300 focus:border-gold-400 focus:ring-2 focus:ring-gold-300/40 dark:border-navy-700 dark:bg-navy-950 dark:text-navy-50;
+}
+
+.fade-in { animation: fade-in 220ms ease-out both; }
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .fade-in { animation: none; } }
