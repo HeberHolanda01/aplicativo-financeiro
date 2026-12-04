@@ -1,8 +1,9 @@
 import {
-  ArrowDownCircle, ArrowUpCircle, BarChart3, BellRing, Brain, CalendarDays, CreditCard, Flag, LayoutDashboard, LogOut, Menu, Moon, PiggyBank, Repeat, Settings, Sun, Target, X,
+  ArrowDownCircle, ArrowUpCircle, BarChart3, Bell, BellRing, Brain, Calculator, CalendarDays, CreditCard, Flag, LayoutDashboard, LogOut, Menu, Moon, PiggyBank, Repeat, Settings, Sun, Target, X,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useNotifications } from '../context/NotificationsContext'
 import { useAuth } from '../context/AuthContext'
 import { useTheme } from '../context/ThemeContext'
 import { isDemo } from '../lib/supabase'
@@ -20,16 +21,25 @@ const NAV = [
   { to: '/calendario', label: 'Calendário', icon: CalendarDays },
   { to: '/inteligencia', label: 'Inteligência', icon: Brain },
   { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
-  { to: '/alertas', label: 'Alertas', icon: BellRing },
+  { to: '/notificacoes', label: 'Notificações', icon: BellRing },
+  { to: '/simulador', label: 'Simulador', icon: Calculator },
   { to: '/configuracoes', label: 'Configurações', icon: Settings },
 ]
-const MOBILE_MAIN = ['/', '/receitas', '/despesas', '/reserva']
+const MOBILE_MAIN = ['/', '/receitas', '/despesas', '/notificacoes']
 
 export function Layout({ children }: { children: ReactNode }) {
   const { theme, toggle } = useTheme()
   const { email, signOut } = useAuth()
   const [moreOpen, setMoreOpen] = useState(false)
   const { pathname } = useLocation()
+  const { unread, list, markRead } = useNotifications()
+  const urgent = list.find((n) => n.priority === 'urgente' && !n.read_at)
+  const bell = () => (
+    <Link to="/notificacoes" className="relative rounded-lg p-2 text-navy-200 hover:bg-white/10" aria-label={`Notificações${unread ? `: ${unread} não lidas` : ''}`}>
+      <Bell size={18} />
+      {unread > 0 && <span className="absolute -right-0.5 -top-0.5 grid min-w-4 place-items-center rounded-full bg-expense px-1 text-[10px] font-semibold leading-4 text-white">{unread > 99 ? '99+' : unread}</span>}
+    </Link>
+  )
 
   const link = (active: boolean) =>
     `flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
@@ -45,6 +55,7 @@ export function Layout({ children }: { children: ReactNode }) {
           {NAV.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => link(isActive)}>
               <Icon size={18} strokeWidth={1.75} /> {label}
+              {to === '/notificacoes' && unread > 0 && <span className="ml-auto rounded-full bg-expense px-1.5 text-[10px] font-semibold text-white">{unread}</span>}
             </NavLink>
           ))}
         </nav>
@@ -73,9 +84,12 @@ export function Layout({ children }: { children: ReactNode }) {
         {/* Barra superior (celular) */}
         <header className="sticky top-0 z-30 flex items-center justify-between bg-navy-950 px-4 py-3 text-white lg:hidden">
           <Logo compact light />
-          <button onClick={toggle} className="rounded-lg p-2 text-navy-200" aria-label="Alternar tema">
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
-          </button>
+          <div className="flex items-center">
+            {bell()}
+            <button onClick={toggle} className="rounded-lg p-2 text-navy-200" aria-label="Alternar tema">
+              {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+          </div>
         </header>
 
         {isDemo && (
@@ -84,6 +98,13 @@ export function Layout({ children }: { children: ReactNode }) {
           </div>
         )}
 
+        {urgent && pathname !== '/notificacoes' && (
+          <div className="flex items-center gap-3 bg-expense px-4 py-2.5 text-sm text-white">
+            <BellRing size={16} className="shrink-0" />
+            <Link to={urgent.link ?? '/notificacoes'} onClick={() => markRead(urgent)} className="min-w-0 flex-1 truncate"><b>{urgent.title}</b> <span className="opacity-90">· {urgent.message}</span></Link>
+            <button onClick={() => markRead(urgent)} className="shrink-0 rounded-md px-2 py-0.5 text-xs underline-offset-2 hover:underline">Ok, entendi</button>
+          </div>
+        )}
         <main key={pathname} className="fade-in mx-auto w-full max-w-6xl flex-1 px-4 pb-28 pt-6 sm:px-6 lg:pb-10">
           {children}
         </main>

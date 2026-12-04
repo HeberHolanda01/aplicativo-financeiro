@@ -6,6 +6,6 @@ export const BRAND = {
   slogan: 'Inteligência financeira para construir seu futuro.',
   description:
     'Uma plataforma de gestão financeira desenvolvida para proporcionar maior controle, organização e inteligência na administração do dinheiro.',
-  version: '0.3.0',
+  version: '0.4.0',
   updatedAt: '2026-12-04',
 }

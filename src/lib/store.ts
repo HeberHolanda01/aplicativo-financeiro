@@ -9,6 +9,12 @@ export interface Store {
   remove(table: TableName, id: string): Promise<void>
 }
 
+/** Tabelas onde inserir algo repetido é simplesmente ignorado. */
+const CONFLICT: Partial<Record<TableName, string>> = {
+  transactions: 'recurring_id,recurring_month',
+  notifications: 'user_id,key',
+}
+
 const supabaseStore = (): Store => {
   const db = supabase!
   return {
@@ -19,8 +25,9 @@ const supabaseStore = (): Store => {
     },
     async insert<T>(table: TableName, rows: Partial<T>[]) {
       if (rows.length === 0) return []
-      const q = table === 'transactions'
-        ? db.from(table).upsert(rows as object[], { onConflict: 'recurring_id,recurring_month', ignoreDuplicates: true })
+      const conflict = CONFLICT[table]
+      const q = conflict
+        ? db.from(table).upsert(rows as object[], { onConflict: conflict, ignoreDuplicates: true })
         : db.from(table).insert(rows as object[])
       const { data, error } = await q.select('*')
       if (error) throw error
@@ -49,7 +56,9 @@ const localStore = (): Store => {
     async insert<T>(table: TableName, rows: Partial<T>[]) {
       const db = read()
       const list = db[table] ?? []
-      const created = rows.map((r) => ({ id: crypto.randomUUID(), created_at: new Date().toISOString(), ...r }))
+      const keys = new Set(table === 'notifications' ? list.map((r) => r.key) : [])
+      const fresh = table === 'notifications' ? rows.filter((r) => !keys.has((r as Record<string, unknown>).key)) : rows
+      const created = fresh.map((r) => ({ id: crypto.randomUUID(), created_at: new Date().toISOString(), ...r }))
       db[table] = [...list, ...created]
       write(db)
       return created as T[]

@@ -1,4 +1,4 @@
-import { BarChart3, Brain, CalendarDays, CreditCard, FileDown, Flag, Lock, PiggyBank, Repeat, Smartphone, Target } from 'lucide-react'
+import { BarChart3, BellRing, Brain, Calculator, CalendarDays, CreditCard, FileDown, Flag, Lock, PiggyBank, Repeat, Smartphone, Target } from 'lucide-react'
 import { LogoMark } from '../components/Logo'
 import { BRAND } from '../lib/brand'
 import { formatDate } from '../lib/dates'
@@ -14,6 +14,8 @@ const FEATURES = [
   { icon: CalendarDays, title: 'Calendário financeiro', text: 'Recebimentos, vencimentos e parcelas em um só lugar.' },
   { icon: Brain, title: 'Inteligência financeira', text: 'Alertas e sugestões calculados com os seus dados reais.' },
   { icon: FileDown, title: 'Relatórios em PDF', text: 'Documento profissional com a marca HH Investimentos.' },
+  { icon: BellRing, title: 'Notificações inteligentes', text: 'Avisos no celular e no navegador, só quando importa.' },
+  { icon: Calculator, title: 'Simulador de compras', text: 'Veja o impacto de uma compra antes de fazer.' },
   { icon: Lock, title: 'Privacidade', text: 'Conta própria e dados protegidos: só você acessa suas informações.' },
   { icon: Smartphone, title: 'Computador e celular', text: 'Interface adaptada e dados sincronizados entre dispositivos.' },
 ]

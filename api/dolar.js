@@ -1,5 +1,5 @@
-// Cotação atual do dólar (usada pela tela de Alertas). Pública, sem dados pessoais.
-import { fetchDollar } from './_alertas-core.js'
+// Cotação atual do dólar (usada pela tela de Notificações). Pública, sem dados pessoais.
+import { fetchDollar } from './_motor.js'
 
 export default async function handler(req, res) {
   const q = await fetchDollar()

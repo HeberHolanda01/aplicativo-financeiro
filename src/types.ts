@@ -16,6 +16,7 @@ export interface Settings {
   alert_spending_pct?: number
   alert_cards_on?: boolean
   alert_card_days?: number
+  notif_prefs?: unknown
 }
 
 export interface Transaction {
@@ -146,3 +147,4 @@ export type TableName =
   | 'goal_contributions'
   | 'credit_cards'
   | 'card_purchases'
+  | 'notifications'

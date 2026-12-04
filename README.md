@@ -40,27 +40,51 @@ Quem já usa a etapa 1 precisa rodar **uma vez** o arquivo
 [`supabase/migracao-etapa-2.sql`](supabase/migracao-etapa-2.sql) no **SQL Editor** do Supabase.
 Ele só adiciona o que é novo; nenhum dado é apagado. (Instalações novas usam o `schema.sql`, que já inclui tudo.)
 
-## Alertas no celular (dólar, gastos e faturas)
+## Central de notificações inteligentes
 
-Os avisos chegam pelo app gratuito **ntfy**, mesmo com o HH Investimentos fechado. Uma verificação automática
-roda **todo dia por volta das 8h** (horário de Fortaleza) na própria Vercel, sem custo.
+Um assistente que acompanha suas finanças e avisa só o que importa, sem repetir:
 
-Configuração (uma vez só):
+1. Contas e faturas perto do vencimento ou em atraso
+2. Orçamento perto do limite ou ultrapassado
+3. Despesas incomuns
+4. Previsão de saldo no fim do mês
+5. Sinais de aperto financeiro (alerta prioritário)
+6. Metas alcançadas
+7. Acompanhamento da reserva de emergência
+8. Gastos acima da média dos meses anteriores
+9. Resumo semanal
+10. Fechamento mensal automático
+11. Sugestões personalizadas para economizar
+12. **Simulador** do impacto de uma compra (menu Simulador)
+— e o alerta do **dólar** abaixo do valor que você escolher.
 
-1. **Banco:** no Supabase, abra **SQL Editor → New query**, cole o arquivo
-   [`supabase/migracao-alertas.sql`](supabase/migracao-alertas.sql) e clique em **Run**.
+Na **Central** (menu Notificações) há histórico, filtros por categoria e prioridade, lidas/não lidas, data e
+hora. Em **Preferências** você liga/desliga cada categoria (na central e no celular), escolhe a frequência,
+o horário silencioso e o dia do resumo semanal.
+
+Os avisos chegam no **celular** pelo app gratuito **ntfy** e no **navegador** (com sua permissão).
+Eles são gerados na hora, sempre que você usa o app, e também por uma verificação automática que roda
+**todo dia por volta das 8h** (horário de Fortaleza) na Vercel, mesmo com o app fechado.
+
+### Configuração (uma vez só)
+
+1. **Banco:** no Supabase, **SQL Editor → New query**, cole
+   [`supabase/migracao-notificacoes.sql`](supabase/migracao-notificacoes.sql) e clique em **Run**.
+   (Já inclui os alertas; pode rodar mais de uma vez sem problema.)
 2. **Chave secreta do Supabase:** em **Project Settings → API Keys**, copie a chave **secret** (`sb_secret_...`)
-   — ou, se só aparecer a antiga, a **service_role**. Ela é secreta: não mande para ninguém e não coloque no código.
-3. **Vercel:** no projeto, vá em **Settings → Environment Variables** e crie:
+   — ou, se só aparecer a antiga, a **service_role**. Ela é secreta: não mande para ninguém.
+3. **Vercel:** **Settings → Environment Variables**, crie:
    - `SUPABASE_SERVICE_ROLE_KEY` = a chave secreta do passo 2
-   - `CRON_SECRET` = uma senha longa que você inventar (ex.: 30 letras e números misturados)
+   - `CRON_SECRET` = uma senha longa que você inventar
 
-   Depois vá em **Deployments**, clique nos **⋯** do último deploy e em **Redeploy**.
-4. **Celular:** no app, abra **Alertas**, instale o ntfy, assine o canal mostrado, escolha os alertas,
-   clique em **Salvar alertas** e em **Enviar notificação de teste**.
+   Depois **Deployments → ⋯ → Redeploy**.
+4. **No app:** **Notificações → Preferências**: instale o ntfy, assine o canal mostrado, salve e toque em
+   **Enviar teste para o celular**.
 
-Para conferir se a verificação diária está ativa: Vercel → **Settings → Cron Jobs** (dá para clicar em **Run** e
-testar na hora).
+Para conferir a verificação diária: Vercel → **Settings → Cron Jobs** (o botão **Run** testa na hora).
+
+> Para desenvolvedores: as regras ficam em `src/lib/notifications/`. Depois de alterá-las, rode
+> `npm run build:api` para atualizar `api/_motor.js`, usado pela verificação diária.
 
 ## Tecnologias
 
@@ -116,13 +140,15 @@ src/
   lib/goals.ts        progresso e previsão das metas
   lib/insights.ts     inteligência financeira
   lib/pdf.ts          relatório em PDF
-api/alertas.js        verificação diária dos alertas (Vercel Cron)
-api/_alertas-core.js  regras dos alertas (dólar, gastos, faturas)
+  lib/notifications/  motor de notificações, preferências e serviços (ntfy, dólar)
+  lib/simulate.ts     simulador de compras
+api/alertas.js        verificação diária (Vercel Cron)
+api/_motor.js         motor empacotado (gerado por npm run build:api)
   pages/              Painel, Receitas, Despesas, Recorrentes, Orçamento, Reserva, Metas, Cartões,
                       Calendário, Inteligência, Relatórios, Configurações, Sobre
 supabase/schema.sql             banco completo (instalação nova)
 supabase/migracao-etapa-2.sql   atualização da etapa 1 para a etapa 2
-supabase/migracao-alertas.sql   atualização para os alertas no celular
+supabase/migracao-notificacoes.sql   alertas + central de notificações
 ```
 
 ---

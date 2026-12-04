@@ -5,6 +5,8 @@ import { LogoMark } from './components/Logo'
 import { useAuth } from './context/AuthContext'
 import { DataProvider, useData } from './context/DataContext'
 import { MonthProvider } from './context/MonthContext'
+import { NotificationsProvider } from './context/NotificationsContext'
+import { registerServiceWorker } from './lib/notifications/browser'
 const About = lazy(() => import('./pages/About'))
 const Budget = lazy(() => import('./pages/Budget'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
@@ -18,7 +20,9 @@ const Goals = lazy(() => import('./pages/Goals'))
 const Cards = lazy(() => import('./pages/Cards'))
 const Calendar = lazy(() => import('./pages/Calendar'))
 const Insights = lazy(() => import('./pages/Insights'))
-const Alerts = lazy(() => import('./pages/Alerts'))
+const Notifications = lazy(() => import('./pages/Notifications'))
+const NotificationPrefs = lazy(() => import('./pages/NotificationPrefs'))
+const Simulator = lazy(() => import('./pages/Simulator'))
 
 function Splash() {
   return (
@@ -27,6 +31,8 @@ function Splash() {
     </div>
   )
 }
+
+registerServiceWorker()
 
 function Shell() {
   const { loading, error, reload, needsMigration } = useData()
@@ -57,7 +63,10 @@ function Shell() {
         <Route path="/cartoes" element={<Cards />} />
         <Route path="/calendario" element={<Calendar />} />
         <Route path="/inteligencia" element={<Insights />} />
-        <Route path="/alertas" element={<Alerts />} />
+        <Route path="/notificacoes" element={<Notifications />} />
+        <Route path="/notificacoes/preferencias" element={<NotificationPrefs />} />
+        <Route path="/alertas" element={<Navigate to="/notificacoes/preferencias" replace />} />
+        <Route path="/simulador" element={<Simulator />} />
         <Route path="/relatorios" element={<Reports />} />
         <Route path="/configuracoes" element={<Settings />} />
         <Route path="/sobre" element={<About />} />
@@ -75,7 +84,9 @@ export default function App() {
   return (
     <DataProvider>
       <MonthProvider>
-        <Shell />
+        <NotificationsProvider>
+          <Shell />
+        </NotificationsProvider>
       </MonthProvider>
     </DataProvider>
   )
