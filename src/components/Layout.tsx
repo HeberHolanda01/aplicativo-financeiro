@@ -1,5 +1,5 @@
 import {
-  ArrowDownCircle, ArrowUpCircle, BarChart3, Brain, CalendarDays, CreditCard, Flag, LayoutDashboard, LogOut, Menu, Moon, PiggyBank, Repeat, Settings, Sun, Target, X,
+  ArrowDownCircle, ArrowUpCircle, BarChart3, BellRing, Brain, CalendarDays, CreditCard, Flag, LayoutDashboard, LogOut, Menu, Moon, PiggyBank, Repeat, Settings, Sun, Target, X,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
@@ -20,6 +20,7 @@ const NAV = [
   { to: '/calendario', label: 'Calendário', icon: CalendarDays },
   { to: '/inteligencia', label: 'Inteligência', icon: Brain },
   { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
+  { to: '/alertas', label: 'Alertas', icon: BellRing },
   { to: '/configuracoes', label: 'Configurações', icon: Settings },
 ]
 const MOBILE_MAIN = ['/', '/receitas', '/despesas', '/reserva']

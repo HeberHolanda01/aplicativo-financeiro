@@ -40,6 +40,28 @@ Quem já usa a etapa 1 precisa rodar **uma vez** o arquivo
 [`supabase/migracao-etapa-2.sql`](supabase/migracao-etapa-2.sql) no **SQL Editor** do Supabase.
 Ele só adiciona o que é novo; nenhum dado é apagado. (Instalações novas usam o `schema.sql`, que já inclui tudo.)
 
+## Alertas no celular (dólar, gastos e faturas)
+
+Os avisos chegam pelo app gratuito **ntfy**, mesmo com o HH Investimentos fechado. Uma verificação automática
+roda **todo dia por volta das 8h** (horário de Fortaleza) na própria Vercel, sem custo.
+
+Configuração (uma vez só):
+
+1. **Banco:** no Supabase, abra **SQL Editor → New query**, cole o arquivo
+   [`supabase/migracao-alertas.sql`](supabase/migracao-alertas.sql) e clique em **Run**.
+2. **Chave secreta do Supabase:** em **Project Settings → API Keys**, copie a chave **secret** (`sb_secret_...`)
+   — ou, se só aparecer a antiga, a **service_role**. Ela é secreta: não mande para ninguém e não coloque no código.
+3. **Vercel:** no projeto, vá em **Settings → Environment Variables** e crie:
+   - `SUPABASE_SERVICE_ROLE_KEY` = a chave secreta do passo 2
+   - `CRON_SECRET` = uma senha longa que você inventar (ex.: 30 letras e números misturados)
+
+   Depois vá em **Deployments**, clique nos **⋯** do último deploy e em **Redeploy**.
+4. **Celular:** no app, abra **Alertas**, instale o ntfy, assine o canal mostrado, escolha os alertas,
+   clique em **Salvar alertas** e em **Enviar notificação de teste**.
+
+Para conferir se a verificação diária está ativa: Vercel → **Settings → Cron Jobs** (dá para clicar em **Run** e
+testar na hora).
+
 ## Tecnologias
 
 React + TypeScript (Vite), Tailwind CSS, Supabase (banco e autenticação), Recharts, jsPDF, Vercel.
@@ -94,10 +116,13 @@ src/
   lib/goals.ts        progresso e previsão das metas
   lib/insights.ts     inteligência financeira
   lib/pdf.ts          relatório em PDF
+api/alertas.js        verificação diária dos alertas (Vercel Cron)
+api/_alertas-core.js  regras dos alertas (dólar, gastos, faturas)
   pages/              Painel, Receitas, Despesas, Recorrentes, Orçamento, Reserva, Metas, Cartões,
                       Calendário, Inteligência, Relatórios, Configurações, Sobre
 supabase/schema.sql             banco completo (instalação nova)
 supabase/migracao-etapa-2.sql   atualização da etapa 1 para a etapa 2
+supabase/migracao-alertas.sql   atualização para os alertas no celular
 ```
 
 ---

@@ -18,6 +18,7 @@ const Goals = lazy(() => import('./pages/Goals'))
 const Cards = lazy(() => import('./pages/Cards'))
 const Calendar = lazy(() => import('./pages/Calendar'))
 const Insights = lazy(() => import('./pages/Insights'))
+const Alerts = lazy(() => import('./pages/Alerts'))
 
 function Splash() {
   return (
@@ -56,6 +57,7 @@ function Shell() {
         <Route path="/cartoes" element={<Cards />} />
         <Route path="/calendario" element={<Calendar />} />
         <Route path="/inteligencia" element={<Insights />} />
+        <Route path="/alertas" element={<Alerts />} />
         <Route path="/relatorios" element={<Reports />} />
         <Route path="/configuracoes" element={<Settings />} />
         <Route path="/sobre" element={<About />} />

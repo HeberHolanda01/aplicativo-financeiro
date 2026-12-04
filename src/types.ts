@@ -8,6 +8,14 @@ export interface Settings {
   reserve_monthly: number
   opening_balance: number
   alert_days: number
+  /** Alertas no celular (ntfy) — colunas criadas pelo migracao-alertas.sql */
+  alert_topic?: string | null
+  alert_dollar_on?: boolean
+  alert_dollar_below?: number | null
+  alert_spending_on?: boolean
+  alert_spending_pct?: number
+  alert_cards_on?: boolean
+  alert_card_days?: number
 }
 
 export interface Transaction {
