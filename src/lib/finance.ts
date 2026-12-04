@@ -1,5 +1,5 @@
 import type {
-  AppData, BudgetItem, RecurringRule, ReserveGoal, ReserveMovement, Settings, Transaction,
+  AppData, BudgetItem, Goal, GoalContribution, RecurringRule, ReserveGoal, ReserveMovement, Settings, Transaction,
 } from '../types'
 import { addMonths, dateInMonth, diffDays, monthOf, monthsBetween } from './dates'
 
@@ -63,11 +63,18 @@ export function monthSummary(txs: Transaction[], movs: ReserveMovement[], month:
  * Saldo disponível hoje = saldo inicial + receitas recebidas − despesas pagas
  * − dinheiro que foi para a reserva (depósitos − retiradas).
  */
-export function availableBalance(settings: Settings | null, txs: Transaction[], movs: ReserveMovement[]): number {
+export function availableBalance(
+  settings: Settings | null, txs: Transaction[], movs: ReserveMovement[], contribs: GoalContribution[] = [],
+): number {
   const opening = Number(settings?.opening_balance ?? 0)
   const received = sum(txs.filter((t) => t.type === 'income' && t.status === 'paga').map((t) => t.amount))
   const paid = sum(txs.filter((t) => t.type === 'expense' && t.status === 'paga').map((t) => t.amount))
-  return sum([opening, received, -paid, -reserveTotal(movs)])
+  return sum([opening, received, -paid, -reserveTotal(movs), -netMovements(contribs)])
+}
+
+/** Depósitos − retiradas (serve para reserva e metas). */
+export function netMovements(items: { kind: 'deposito' | 'retirada'; amount: number }[]): number {
+  return sum(items.map((r) => (r.kind === 'deposito' ? r.amount : -r.amount)))
 }
 
 /**
@@ -77,14 +84,21 @@ export function availableBalance(settings: Settings | null, txs: Transaction[], 
  */
 export function forecastEndOfMonth(
   settings: Settings | null, txs: Transaction[], movs: ReserveMovement[], month: string,
-): { forecast: number; pendingIncome: number; pendingExpenses: number; reserveToGo: number } {
-  const current = availableBalance(settings, txs, movs)
+  goals: Goal[] = [], contribs: GoalContribution[] = [],
+): { forecast: number; pendingIncome: number; pendingExpenses: number; reserveToGo: number; goalsToGo: number } {
+  const current = availableBalance(settings, txs, movs, contribs)
   const upTo = (t: Transaction) => monthOf(t.date) <= month
   const pendingIncome = sum(txs.filter((t) => t.type === 'income' && t.status === 'pendente' && monthOf(t.date) === month).map((t) => t.amount))
   const pendingExpenses = sum(txs.filter((t) => t.type === 'expense' && t.status === 'pendente' && upTo(t)).map((t) => t.amount))
   const depositedThisMonth = sum(inMonth(movs, month).map((r) => (r.kind === 'deposito' ? r.amount : -r.amount)))
   const reserveToGo = Math.max(0, sum([Number(settings?.reserve_monthly ?? 0), -depositedThisMonth]))
-  return { forecast: sum([current, pendingIncome, -pendingExpenses, -reserveToGo]), pendingIncome, pendingExpenses, reserveToGo }
+  const goalsToGo = sum(goals.filter((g) => !g.archived).map((g) => {
+    const saved = Number(g.initial_amount ?? 0) + netMovements(contribs.filter((c) => c.goal_id === g.id))
+    if (saved >= g.target) return 0
+    const thisMonth = netMovements(inMonth(contribs.filter((c) => c.goal_id === g.id), month))
+    return Math.min(Math.max(0, g.monthly_contribution - thisMonth), g.target - saved)
+  }))
+  return { forecast: sum([current, pendingIncome, -pendingExpenses, -reserveToGo, -goalsToGo]), pendingIncome, pendingExpenses, reserveToGo, goalsToGo }
 }
 
 // ---------------------------------------------------------------------------
@@ -142,6 +156,7 @@ export interface BudgetUsage { item: BudgetItem; spent: number; remaining: numbe
 
 export function budgetUsage(
   items: BudgetItem[], txs: Transaction[], movs: ReserveMovement[], month: string, monthlyIncome: number,
+  contribs: GoalContribution[] = [],
 ): BudgetUsage[] {
   const exp = inMonth(txs, month).filter((t) => t.type === 'expense')
   const claimed = new Set(items.filter((i) => i.source === 'categories').flatMap((i) => i.categories))
@@ -149,11 +164,12 @@ export function budgetUsage(
     let spent = 0
     if (item.source === 'fixed') spent = sum(exp.filter((t) => t.expense_kind === 'fixa').map((t) => t.amount))
     else if (item.source === 'reserve') spent = sum(inMonth(movs, month).map((r) => (r.kind === 'deposito' ? r.amount : -r.amount)))
+    else if (item.source === 'goals') spent = netMovements(inMonth(contribs, month))
     else if (item.source === 'categories') spent = sum(exp.filter((t) => t.expense_kind !== 'fixa' && item.categories.includes(t.category)).map((t) => t.amount))
     else spent = sum(exp.filter((t) => t.expense_kind !== 'fixa' && !claimed.has(t.category)).map((t) => t.amount))
     const planned = Number(item.amount)
     // Para a reserva, "passar do limite" não é problema: guardar mais é bom.
-    const over = item.source !== 'reserve' && spent > planned + 0.004
+    const over = item.source !== 'reserve' && item.source !== 'goals' && spent > planned + 0.004
     return {
       item, spent, remaining: sum([planned, -spent]), pct: planned > 0 ? spent / planned : spent > 0 ? 1 : 0, over,
       share: monthlyIncome > 0 ? planned / monthlyIncome : 0,
@@ -210,9 +226,10 @@ export function balanceEvolution(data: AppData, months: string[]): { month: stri
   return months.map((m) => {
     const txs = data.transactions.filter((t) => monthOf(t.date) <= m)
     const movs = data.reserveMovements.filter((r) => monthOf(r.date) <= m)
+    const contribs = (data.goalContributions ?? []).filter((r) => monthOf(r.date) <= m)
     const inc = sum(txs.filter((t) => t.type === 'income').map((t) => t.amount))
     const exp = sum(txs.filter((t) => t.type === 'expense').map((t) => t.amount))
-    return { month: m, saldo: sum([opening, inc, -exp, -reserveTotal(movs)]) }
+    return { month: m, saldo: sum([opening, inc, -exp, -reserveTotal(movs), -netMovements(contribs)]) }
   })
 }
 

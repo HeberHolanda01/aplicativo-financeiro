@@ -1,4 +1,4 @@
-import { BarChart3, Lock, PiggyBank, Repeat, Smartphone, Target } from 'lucide-react'
+import { BarChart3, Brain, CalendarDays, CreditCard, FileDown, Flag, Lock, PiggyBank, Repeat, Smartphone, Target } from 'lucide-react'
 import { LogoMark } from '../components/Logo'
 import { BRAND } from '../lib/brand'
 import { formatDate } from '../lib/dates'
@@ -9,6 +9,11 @@ const FEATURES = [
   { icon: Repeat, title: 'Recorrências', text: 'Contas fixas e salário lançados sozinhos todos os meses.' },
   { icon: Target, title: 'Orçamento', text: 'Distribuição da renda com alertas quando um limite é ultrapassado.' },
   { icon: PiggyBank, title: 'Reserva de emergência', text: 'Metas em etapas, progresso e previsão de conclusão.' },
+  { icon: Flag, title: 'Metas e objetivos', text: 'Notebook, viagens, cursos: progresso e previsão de conclusão de cada sonho.' },
+  { icon: CreditCard, title: 'Cartões e parcelas', text: 'Limite, faturas e parcelas futuras lançadas automaticamente.' },
+  { icon: CalendarDays, title: 'Calendário financeiro', text: 'Recebimentos, vencimentos e parcelas em um só lugar.' },
+  { icon: Brain, title: 'Inteligência financeira', text: 'Alertas e sugestões calculados com os seus dados reais.' },
+  { icon: FileDown, title: 'Relatórios em PDF', text: 'Documento profissional com a marca HH Investimentos.' },
   { icon: Lock, title: 'Privacidade', text: 'Conta própria e dados protegidos: só você acessa suas informações.' },
   { icon: Smartphone, title: 'Computador e celular', text: 'Interface adaptada e dados sincronizados entre dispositivos.' },
 ]

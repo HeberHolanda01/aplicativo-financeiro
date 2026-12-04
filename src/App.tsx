@@ -14,6 +14,10 @@ const Reports = lazy(() => import('./pages/Reports'))
 const Reserve = lazy(() => import('./pages/Reserve'))
 const Settings = lazy(() => import('./pages/Settings'))
 const TransactionsPage = lazy(() => import('./pages/Transactions'))
+const Goals = lazy(() => import('./pages/Goals'))
+const Cards = lazy(() => import('./pages/Cards'))
+const Calendar = lazy(() => import('./pages/Calendar'))
+const Insights = lazy(() => import('./pages/Insights'))
 
 function Splash() {
   return (
@@ -24,7 +28,7 @@ function Splash() {
 }
 
 function Shell() {
-  const { loading, error, reload } = useData()
+  const { loading, error, reload, needsMigration } = useData()
   if (loading) return <Splash />
   return (
     <Layout>
@@ -32,6 +36,12 @@ function Shell() {
         <div className="mb-4 rounded-xl border border-expense/30 bg-expense/5 p-3 text-sm text-expense">
           Algo deu errado ao falar com o banco de dados: {error}{' '}
           <button className="underline" onClick={reload}>Tentar de novo</button>
+        </div>
+      )}
+      {needsMigration && (
+        <div className="mb-4 rounded-xl border border-gold-300 bg-gold-50 p-3 text-sm text-gold-700 dark:bg-gold-400/10 dark:text-gold-300">
+          Falta atualizar o banco de dados para usar metas e cartões: no Supabase, abra o SQL Editor, cole o arquivo
+          <b> supabase/migracao-etapa-2.sql</b> e clique em Run. Depois recarregue esta página.
         </div>
       )}
       <Suspense fallback={<div className="py-20 text-center text-sm text-navy-400">Carregando…</div>}>
@@ -42,6 +52,10 @@ function Shell() {
         <Route path="/recorrentes" element={<Recurring />} />
         <Route path="/orcamento" element={<Budget />} />
         <Route path="/reserva" element={<Reserve />} />
+        <Route path="/metas" element={<Goals />} />
+        <Route path="/cartoes" element={<Cards />} />
+        <Route path="/calendario" element={<Calendar />} />
+        <Route path="/inteligencia" element={<Insights />} />
         <Route path="/relatorios" element={<Reports />} />
         <Route path="/configuracoes" element={<Settings />} />
         <Route path="/sobre" element={<About />} />

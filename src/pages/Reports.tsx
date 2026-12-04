@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CategoryBars, MonthlyBars, StackedBars, TrendArea, useChartColors } from '../components/charts'
 import { PageHeader } from '../components/ui'
+import { PdfExportButton } from '../components/PdfExport'
 import { useData } from '../context/DataContext'
 import { categoriesFor } from '../lib/categories'
 import { addMonths, currentMonth, monthLabel, monthOf, monthsBetween } from '../lib/dates'
@@ -47,7 +48,7 @@ export default function Reports() {
 
   return (
     <>
-      <PageHeader title="Relatórios" subtitle="Tudo calculado automaticamente a partir dos seus lançamentos." />
+      <PageHeader title="Relatórios" subtitle="Tudo calculado automaticamente a partir dos seus lançamentos." actions={<PdfExportButton />} />
 
       <div className="card mb-5 flex flex-wrap items-end gap-3 p-3">
         <label className="space-y-1 text-xs text-navy-500">

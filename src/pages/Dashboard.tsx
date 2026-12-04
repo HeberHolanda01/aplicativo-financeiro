@@ -13,8 +13,10 @@ import { useMonth } from '../context/MonthContext'
 import { BRAND } from '../lib/brand'
 import { addMonths, currentMonth, formatDate, monthLabel, monthOf, todayISO } from '../lib/dates'
 import {
-  availableBalance, budgetUsage, categoryBreakdown, change, forecastEndOfMonth, monthlySeries, monthSummary, reserveTotal, upcomingBills,
+  availableBalance, budgetUsage, categoryBreakdown, change, forecastEndOfMonth, inMonth, monthlySeries, monthSummary, netMovements, reserveTotal, upcomingBills,
 } from '../lib/finance'
+import { buildInsights } from '../lib/insights'
+import { InsightCard } from '../components/InsightCard'
 import { formatBRL, formatPercent } from '../lib/format'
 import type { TxType } from '../types'
 
@@ -26,15 +28,17 @@ export default function Dashboard() {
 
   const s = monthSummary(data.transactions, data.reserveMovements, month)
   const prev = monthSummary(data.transactions, data.reserveMovements, addMonths(month, -1))
-  const balance = availableBalance(data.settings, data.transactions, data.reserveMovements)
-  const fc = forecastEndOfMonth(data.settings, data.transactions, data.reserveMovements, currentMonth())
+  const balance = availableBalance(data.settings, data.transactions, data.reserveMovements, data.goalContributions)
+  const fc = forecastEndOfMonth(data.settings, data.transactions, data.reserveMovements, currentMonth(), data.goals, data.goalContributions)
   const reserve = reserveTotal(data.reserveMovements)
   const bills = upcomingBills(data.transactions, todayISO(), data.settings?.alert_days ?? 5)
-  const overBudget = budgetUsage(data.budget, data.transactions, data.reserveMovements, month, data.settings?.monthly_income ?? 0).filter((b) => b.over)
+  const overBudget = budgetUsage(data.budget, data.transactions, data.reserveMovements, month, data.settings?.monthly_income ?? 0, data.goalContributions).filter((b) => b.over)
   const months = Array.from({ length: 6 }, (_, i) => addMonths(month, i - 5))
   const series = monthlySeries(data, months)
   const categories = categoryBreakdown(data.transactions.filter((t) => monthOf(t.date) === month), 'expense').slice(0, 6)
   const isCurrent = month === currentMonth()
+  const goalsNet = netMovements(inMonth(data.goalContributions, month))
+  const insights = buildInsights(data, month).filter((i) => i.id !== 'previsao').slice(0, 3)
 
   return (
     <>
@@ -116,8 +120,8 @@ export default function Dashboard() {
         <StatCard label="Despesas do mês" value={s.expenses} tone="expense" icon={<ArrowDownCircle size={16} />}
           footer={<>Pagas {formatBRL(s.expensesPaid)} · Pendentes {formatBRL(s.expensesPending)}</>} />
         <StatCard label="Economizado no mês" value={s.saved} tone="saving" icon={<TrendingUp size={16} />} footer={<Delta value={change(s.saved, prev.saved)} good="up" />} />
-        <StatCard label="Guardado na reserva" value={s.reserveNet} tone="gold" icon={<PiggyBank size={16} />}
-          footer={data.settings?.reserve_monthly ? `Meta mensal ${formatBRL(data.settings.reserve_monthly)}` : undefined} />
+        <StatCard label="Destinado à reserva e metas" value={s.reserveNet + goalsNet} tone="gold" icon={<PiggyBank size={16} />}
+          footer={<>Reserva {formatBRL(s.reserveNet)} · Metas {formatBRL(goalsNet)}</>} />
       </section>
 
       <section className="grid gap-5 lg:grid-cols-5">
@@ -136,6 +140,16 @@ export default function Dashboard() {
           {categories.length ? <CategoryBars data={categories} color={c.expense} /> : <p className="py-10 text-center text-sm text-navy-400">Sem despesas neste mês.</p>}
         </div>
       </section>
+
+      {insights.length > 0 && (
+        <section className="card mt-5 p-5">
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="flex items-center gap-2 font-semibold"><Sparkles size={16} className="text-gold-500" /> Inteligência financeira</h2>
+            <Link to="/inteligencia" className="text-xs text-gold-600 hover:underline dark:text-gold-300">Ver todas as análises →</Link>
+          </div>
+          <div className="grid gap-3 md:grid-cols-3">{insights.map((i) => <InsightCard key={i.id} insight={i} compact />)}</div>
+        </section>
+      )}
 
       {/* Comparação com o mês anterior */}
       <section className="card mt-5 p-5">

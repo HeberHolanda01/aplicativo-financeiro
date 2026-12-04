@@ -1,5 +1,5 @@
 import {
-  ArrowDownCircle, ArrowUpCircle, BarChart3, LayoutDashboard, LogOut, Menu, Moon, PiggyBank, Repeat, Settings, Sun, Target, X,
+  ArrowDownCircle, ArrowUpCircle, BarChart3, Brain, CalendarDays, CreditCard, Flag, LayoutDashboard, LogOut, Menu, Moon, PiggyBank, Repeat, Settings, Sun, Target, X,
 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
@@ -15,6 +15,10 @@ const NAV = [
   { to: '/recorrentes', label: 'Recorrentes', icon: Repeat },
   { to: '/orcamento', label: 'Orçamento', icon: Target },
   { to: '/reserva', label: 'Reserva', icon: PiggyBank },
+  { to: '/metas', label: 'Metas', icon: Flag },
+  { to: '/cartoes', label: 'Cartões', icon: CreditCard },
+  { to: '/calendario', label: 'Calendário', icon: CalendarDays },
+  { to: '/inteligencia', label: 'Inteligência', icon: Brain },
   { to: '/relatorios', label: 'Relatórios', icon: BarChart3 },
   { to: '/configuracoes', label: 'Configurações', icon: Settings },
 ]
@@ -27,7 +31,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const { pathname } = useLocation()
 
   const link = (active: boolean) =>
-    `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${
+    `flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition ${
       active ? 'bg-white/10 text-white shadow-[inset_2px_0_0_var(--color-gold-400)]' : 'text-navy-200 hover:bg-white/5 hover:text-white'
     }`
 
@@ -36,7 +40,7 @@ export function Layout({ children }: { children: ReactNode }) {
       {/* Menu lateral (computador) */}
       <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col bg-navy-950 px-4 py-6 text-white lg:flex">
         <div className="px-2"><Logo light /></div>
-        <nav className="mt-8 flex-1 space-y-1">
+        <nav className="mt-7 flex-1 space-y-0.5 overflow-y-auto">
           {NAV.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => link(isActive)}>
               <Icon size={18} strokeWidth={1.75} /> {label}

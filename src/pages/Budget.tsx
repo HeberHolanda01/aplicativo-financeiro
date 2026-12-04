@@ -15,13 +15,14 @@ const SOURCE_LABEL: Record<BudgetSource, string> = {
   reserve: 'Depósitos na reserva',
   categories: 'Despesas das categorias escolhidas',
   other: 'Demais despesas variáveis',
+  goals: 'Depósitos nas metas',
 }
 
 export default function Budget() {
   const { data, update, remove } = useData()
   const { month, setMonth } = useMonth()
   const income = data.settings?.monthly_income ?? 0
-  const usage = budgetUsage(data.budget, data.transactions, data.reserveMovements, month, income)
+  const usage = budgetUsage(data.budget, data.transactions, data.reserveMovements, month, income, data.goalContributions)
   const planned = usage.reduce((a, u) => a + u.item.amount, 0)
   const diff = Math.round((income - planned) * 100) / 100
   const [editing, setEditing] = useState<BudgetItem | null>(null)
@@ -71,7 +72,7 @@ export default function Budget() {
               <div>
                 <div className="flex items-center gap-2 font-semibold">{u.item.name}
                   {u.over ? <Badge tone="expense"><AlertTriangle size={10} /> Passou do limite</Badge>
-                    : u.item.source === 'reserve' && u.spent >= u.item.amount && u.item.amount > 0 ? <Badge tone="income"><CheckCircle2 size={10} /> Meta cumprida</Badge> : null}
+                    : (u.item.source === 'reserve' || u.item.source === 'goals') && u.spent >= u.item.amount && u.item.amount > 0 ? <Badge tone="income"><CheckCircle2 size={10} /> Meta cumprida</Badge> : null}
                 </div>
                 <div className="text-xs text-navy-400">{formatPercent(u.share, 1)} da renda · {SOURCE_LABEL[u.item.source]}{u.item.source === 'categories' && u.item.categories.length ? `: ${u.item.categories.join(', ')}` : ''}</div>
               </div>
@@ -83,10 +84,10 @@ export default function Budget() {
             <div className="mt-3 flex items-baseline justify-between text-sm">
               <span><b className="tabular-nums">{formatBRL(u.spent)}</b> <span className="text-navy-400">de {formatBRL(u.item.amount)}</span></span>
               <span className={u.over ? 'text-expense dark:text-expense-dark' : 'text-navy-500'}>
-                {u.item.source === 'reserve' ? (u.remaining > 0 ? `faltam ${formatBRL(u.remaining)}` : 'meta atingida') : u.remaining >= 0 ? `restam ${formatBRL(u.remaining)}` : `excedeu ${formatBRL(-u.remaining)}`}
+                {u.item.source === 'reserve' || u.item.source === 'goals' ? (u.remaining > 0 ? `faltam ${formatBRL(u.remaining)}` : 'meta atingida') : u.remaining >= 0 ? `restam ${formatBRL(u.remaining)}` : `excedeu ${formatBRL(-u.remaining)}`}
               </span>
             </div>
-            <div className="mt-2"><Progress value={u.pct} tone={u.over ? 'expense' : u.item.source === 'reserve' ? 'saving' : 'gold'} /></div>
+            <div className="mt-2"><Progress value={u.pct} tone={u.over ? 'expense' : u.item.source === 'reserve' || u.item.source === 'goals' ? 'saving' : 'gold'} /></div>
           </div>
         ))}
       </div>

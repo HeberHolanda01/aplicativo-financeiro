@@ -6,6 +6,7 @@ import { todayISO } from '../lib/dates'
 import { money, parseMoney } from '../lib/format'
 import type { Transaction, TxType } from '../types'
 import { Button, Label } from './ui'
+import { PurchaseForm } from './PurchaseForm'
 
 export function TransactionForm({ type, initial, onDone }: { type: TxType; initial?: Transaction; onDone: () => void }) {
   const { data, create, update } = useData()
@@ -48,6 +49,18 @@ export function TransactionForm({ type, initial, onDone }: { type: TxType; initi
       setErr('Não foi possível salvar. Tente novamente.')
       setSaving(false)
     }
+  }
+
+  if (!initial && isExpense && payment === 'Cartão de crédito' && data.cards.length > 0) {
+    return (
+      <div className="space-y-3">
+        <p className="rounded-xl bg-gold-100 p-3 text-xs text-gold-700 dark:bg-gold-400/10 dark:text-gold-300">
+          Compra no cartão: escolha o cartão e o número de parcelas. Cada parcela entra sozinha na fatura do mês certo.
+          <button type="button" className="ml-1 underline" onClick={() => setPayment('')}>Voltar</button>
+        </p>
+        <PurchaseForm onDone={onDone} initialName={name} initialAmount={amount} initialCategory={effectiveCategory} />
+      </div>
+    )
   }
 
   return (

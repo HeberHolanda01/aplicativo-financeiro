@@ -24,6 +24,12 @@ export interface Transaction {
   status: TxStatus
   recurring_id: string | null
   recurring_month: string | null
+  /** Etapa 2: parcelas de cartão */
+  card_id?: string | null
+  purchase_id?: string | null
+  installment?: number | null
+  installments?: number | null
+  invoice_month?: string | null
   created_at?: string
 }
 
@@ -41,7 +47,7 @@ export interface RecurringRule {
   skipped_months: string[]
 }
 
-export type BudgetSource = 'fixed' | 'reserve' | 'categories' | 'other'
+export type BudgetSource = 'fixed' | 'reserve' | 'categories' | 'other' | 'goals'
 
 export interface BudgetItem {
   id: string
@@ -66,6 +72,48 @@ export interface ReserveGoal {
   sort: number
 }
 
+export interface Goal {
+  id: string
+  name: string
+  target: number
+  deadline: string | null
+  monthly_contribution: number
+  /** Valor já guardado antes de usar o app (não mexe no saldo) */
+  initial_amount: number
+  icon: string
+  archived: boolean
+  created_at?: string
+}
+
+export interface GoalContribution {
+  id: string
+  goal_id: string
+  kind: 'deposito' | 'retirada'
+  amount: number
+  date: string
+  note: string | null
+}
+
+export interface CreditCard {
+  id: string
+  name: string
+  limit_total: number
+  closing_day: number
+  due_day: number
+  color: string
+}
+
+export interface CardPurchase {
+  id: string
+  card_id: string
+  name: string
+  total_amount: number
+  installments: number
+  purchase_date: string
+  category: string
+  description: string | null
+}
+
 export interface AppData {
   settings: Settings | null
   transactions: Transaction[]
@@ -73,6 +121,10 @@ export interface AppData {
   budget: BudgetItem[]
   reserveMovements: ReserveMovement[]
   reserveGoals: ReserveGoal[]
+  goals: Goal[]
+  goalContributions: GoalContribution[]
+  cards: CreditCard[]
+  purchases: CardPurchase[]
 }
 
 export type TableName =
@@ -82,3 +134,7 @@ export type TableName =
   | 'budget_items'
   | 'reserve_movements'
   | 'reserve_goals'
+  | 'goals'
+  | 'goal_contributions'
+  | 'credit_cards'
+  | 'card_purchases'

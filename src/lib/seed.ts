@@ -15,7 +15,7 @@ export async function seedInitialData() {
   await store.insert<BudgetItem>('budget_items', [
     { name: 'Despesas fixas', amount: 620, source: 'fixed', categories: [], sort: 1 },
     { name: 'Reserva de emergência', amount: 300, source: 'reserve', categories: [], sort: 2 },
-    { name: 'Objetivos pessoais', amount: 150, source: 'categories', categories: ['Objetivos', 'Educação'], sort: 3 },
+    { name: 'Objetivos pessoais', amount: 150, source: 'goals', categories: [], sort: 3 },
     { name: 'Lazer', amount: 130, source: 'categories', categories: ['Lazer', 'Restaurantes', 'Assinaturas'], sort: 4 },
     { name: 'Dinheiro livre', amount: 100, source: 'other', categories: [], sort: 5 },
   ])

@@ -22,11 +22,27 @@ orçamento mensal, reserva de emergência e relatórios — tudo calculado autom
 - Login por e-mail, dados protegidos por usuário, modo claro/escuro, computador e celular,
   backup em JSON e exportação em CSV.
 
-Próximas etapas: metas pessoais, cartões e parcelamentos, calendário, inteligência financeira e PDF.
+## Etapa 2
+
+- **Metas e objetivos**: nome, valor desejado, prazo, valor já acumulado e contribuição mensal; barra de
+  progresso, previsão de conclusão e quanto guardar por mês para cumprir o prazo.
+- **Cartões e parcelamentos**: limite total e disponível, faturas abertas, fechadas e futuras, vencimento,
+  compras parceladas e parcelas restantes. Cada parcela entra sozinha como despesa no mês da fatura.
+- **Calendário financeiro**: recebimentos, vencimentos, parcelas, pagamentos feitos, depósitos e prazos de metas.
+- **Inteligência financeira**: gastos acima da média, aumento de despesas, gastos que se repetem,
+  potencial de economia, previsão de saldo, sugestões de ajuste no orçamento e comparação com meses anteriores
+  — tudo calculado só com os seus lançamentos.
+- **Relatório em PDF** (Relatórios → Exportar PDF): resumo, receitas, despesas detalhadas, gráficos, metas e
+  evolução da reserva, com a marca HH Investimentos. Dá para escolher um mês ou um período.
+
+### Atualizar o banco para a etapa 2
+Quem já usa a etapa 1 precisa rodar **uma vez** o arquivo
+[`supabase/migracao-etapa-2.sql`](supabase/migracao-etapa-2.sql) no **SQL Editor** do Supabase.
+Ele só adiciona o que é novo; nenhum dado é apagado. (Instalações novas usam o `schema.sql`, que já inclui tudo.)
 
 ## Tecnologias
 
-React + TypeScript (Vite), Tailwind CSS, Supabase (banco e autenticação), Recharts, Vercel.
+React + TypeScript (Vite), Tailwind CSS, Supabase (banco e autenticação), Recharts, jsPDF, Vercel.
 
 ## Como colocar no ar
 
@@ -74,8 +90,14 @@ src/
   lib/store.ts        acesso ao banco (Supabase ou modo demonstração)
   context/            login, dados, tema e mês selecionado
   components/         layout, logo, formulários, gráficos e componentes de interface
-  pages/              Painel, Receitas, Despesas, Recorrentes, Orçamento, Reserva, Relatórios, Configurações, Sobre
-supabase/schema.sql   tabelas e regras de segurança
+  lib/cards.ts        faturas, limite e parcelas
+  lib/goals.ts        progresso e previsão das metas
+  lib/insights.ts     inteligência financeira
+  lib/pdf.ts          relatório em PDF
+  pages/              Painel, Receitas, Despesas, Recorrentes, Orçamento, Reserva, Metas, Cartões,
+                      Calendário, Inteligência, Relatórios, Configurações, Sobre
+supabase/schema.sql             banco completo (instalação nova)
+supabase/migracao-etapa-2.sql   atualização da etapa 1 para a etapa 2
 ```
 
 ---
